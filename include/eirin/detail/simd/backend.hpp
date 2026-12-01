@@ -3,6 +3,7 @@
 
 #pragma once
 
+#include <cstdint>
 #include <type_traits>
 #include "../../macro.hpp"
 #if defined(EIRIN_ARCH_X86) && EIRIN_PLATFORM_SIMD_HAS_SSE == EIRIN_TRUE
@@ -55,6 +56,66 @@ struct simd_backend<::eirin::simd_abi::abi_scalar>
         *dest = src;
     }
 };
+
+#if EIRIN_PLATFORM_SIMD_HAS_NEON == EIRIN_TRUE
+namespace detail
+{
+    template <typename T>
+    struct neon_backend_ops;
+
+#    define EIRIN_DEFINE_NEON_BACKEND_OPS(T, Native, Load, Store)               \
+        template <>                                                             \
+        struct neon_backend_ops<T>                                              \
+        {                                                                       \
+            EIRIN_ALWAYS_INLINE static Native load(const T* src) noexcept       \
+            {                                                                   \
+                return Load(src);                                               \
+            }                                                                   \
+            EIRIN_ALWAYS_INLINE static void store(T* dest, Native src) noexcept \
+            {                                                                   \
+                Store(dest, src);                                               \
+            }                                                                   \
+        }
+
+    EIRIN_DEFINE_NEON_BACKEND_OPS(std::int8_t, int8x16_t, vld1q_s8, vst1q_s8);
+    EIRIN_DEFINE_NEON_BACKEND_OPS(std::uint8_t, uint8x16_t, vld1q_u8, vst1q_u8);
+    EIRIN_DEFINE_NEON_BACKEND_OPS(std::int16_t, int16x8_t, vld1q_s16, vst1q_s16);
+    EIRIN_DEFINE_NEON_BACKEND_OPS(std::uint16_t, uint16x8_t, vld1q_u16, vst1q_u16);
+    EIRIN_DEFINE_NEON_BACKEND_OPS(std::int32_t, int32x4_t, vld1q_s32, vst1q_s32);
+    EIRIN_DEFINE_NEON_BACKEND_OPS(std::uint32_t, uint32x4_t, vld1q_u32, vst1q_u32);
+    EIRIN_DEFINE_NEON_BACKEND_OPS(std::int64_t, int64x2_t, vld1q_s64, vst1q_s64);
+    EIRIN_DEFINE_NEON_BACKEND_OPS(std::uint64_t, uint64x2_t, vld1q_u64, vst1q_u64);
+    EIRIN_DEFINE_NEON_BACKEND_OPS(float, float32x4_t, vld1q_f32, vst1q_f32);
+
+#    if EIRIN_PLATFORM_SIMD_HAS_NEON_A64 == EIRIN_TRUE
+    EIRIN_DEFINE_NEON_BACKEND_OPS(double, float64x2_t, vld1q_f64, vst1q_f64);
+#    endif
+
+#    undef EIRIN_DEFINE_NEON_BACKEND_OPS
+} // namespace detail
+
+template <>
+struct simd_backend<::eirin::simd_abi::abi_neon_128>
+{
+    using backend_abi = ::eirin::simd_abi::abi_neon_128;
+    template <typename T>
+    using storage_type = typename ::eirin::simd_abi::abi_traits<T, backend_abi>::member_type;
+
+    static constexpr bool is_implemented = true;
+
+    template <typename T>
+    EIRIN_SIMD_BACKEND_DECLARE_NODISCARD static storage_type<T> load(const T* src) noexcept
+    {
+        return detail::neon_backend_ops<T>::load(src);
+    }
+
+    template <typename T>
+    EIRIN_SIMD_BACKEND_DECLARE static void store(T* dest, storage_type<T> src) noexcept
+    {
+        detail::neon_backend_ops<T>::store(dest, src);
+    }
+};
+#endif
 
 #if defined(EIRIN_ARCH_X86) && EIRIN_PLATFORM_SIMD_HAS_SSE == EIRIN_TRUE
 template <>
