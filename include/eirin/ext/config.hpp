@@ -114,6 +114,29 @@
 #    define EIRIN_VEC_SWIZZLE_CHAIN_AS_LVALUE EIRIN_DISABLE
 #endif
 
+// Feature: SIMD matrix kernels.
+// EIRIN_SIMD_ENABLE is the global gate defined in macro.hpp. This option is a
+// further matrix-specific opt-in and is disabled by default while accelerated
+// kernels are being developed.
+//
+// SIMD switches are only read through preprocessor conditionals, so every
+// translation unit of a program has to agree on their values; a runtime CPU
+// probe may only choose between paths *inside* a kernel, never whether a kernel
+// specialization exists.
+#ifndef EIRIN_MATRIX_ENABLE_SIMD
+#    define EIRIN_MATRIX_ENABLE_SIMD EIRIN_DISABLE
+#endif
+
+// Feature: Default CTOR init matrix into a identify matrix.
+// This feature is default to be disabled.
+#ifdef EIRIN_MATRIX_ENABLE_INIT_IDENTIFY
+#    define EIRIN_MATRIX_INIT_IDENTIFY EIRIN_ENABLE
+#endif
+
+#ifndef EIRIN_MATRIX_INIT_IDENTIFY
+#    define EIRIN_MATRIX_INIT_IDENTIFY EIRIN_DISABLE
+#endif
+
 #define EIRIN_MATH_HAS_INCLUDE_CONFIG
 
 #endif

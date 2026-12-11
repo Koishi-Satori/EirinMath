@@ -5,6 +5,7 @@
 
 #include "macro.hpp"
 #include "ext/config.hpp"
+#include "traits.hpp"
 #include "fixed.hpp"
 #include "numeric.hpp"
 #include "math.hpp"
@@ -12,6 +13,7 @@
 #include "numbers.hpp"
 #include "random.hpp"
 #include "vec.hpp"
+#include "mat.hpp"
 
 // IWYU pragma: end_exports
 

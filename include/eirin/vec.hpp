@@ -5,15 +5,12 @@
 
 #include <cstddef>
 #include <cstdint>
-#if defined(__has_include)
-#    if __has_include(<stdfloat>)
-#        include <stdfloat>
-#    endif
-#endif
+#include "ext/stdfloat.hpp"
 #include "macro.hpp"
 #include "detail/type_tvec2.hpp"
 #include "detail/type_tvec3.hpp"
 #include "detail/type_tvec4.hpp"
+#include "detail/vector_func.hpp"
 #include "detail/int128.hpp"
 
 namespace eirin

@@ -3,9 +3,9 @@
  * @author KKoishi_
  * @brief INTERNAL ALGORITHM DEVELOPMENT/TESTING ONLY.
  * @date 2025-04-26
- * 
+ *
  * @copyright Copyright (c) 2026
- * 
+ *
  */
 #ifndef EIRIN_MATH_UTIL_HPP
 #define EIRIN_MATH_UTIL_HPP
@@ -23,9 +23,6 @@
 #include <array>
 #include <cstdio>
 #include "../eirin.hpp"
-#ifndef EIRIN_MATH_NO_SIMD
-#    include <immintrin.h>
-#endif
 
 namespace eirin::util
 {
@@ -174,7 +171,7 @@ namespace lut
         return lut;
     }
 
-    inline fixed64 __sin(fixed64 x)
+    inline fixed64 lut_sin(fixed64 x)
     {
         auto val = std::sin((double)x);
         return fixed64(val);
@@ -183,7 +180,7 @@ namespace lut
     template <size_t N = 512>
     fixed64 lut_calc_sin(fixed64 x)
     {
-        static auto lut = func_ptr_lut<N>(__sin);
+        static auto lut = func_ptr_lut<N>(lut_sin);
         // linear interpolation
         constexpr auto two_pi = eirin::numbers::pi_f64 * 2_f64;
         auto x_mod = x - two_pi * (x / two_pi).integral_part();
