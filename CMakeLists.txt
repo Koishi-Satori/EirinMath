@@ -36,6 +36,9 @@ set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
 if(MSVC)
     set(EIRIN_WARNINGS /W3)
     set(EIRIN_WARNINGS_AS_ERRORS /WX)
+    # Sources are UTF-8; without this MSVC decodes them with the system code
+    # page and reports C4819 for non-ASCII comments, which /WX turns into an error.
+    add_compile_options(/utf-8)
 else()
     set(EIRIN_WARNINGS -Wall)
     set(EIRIN_WARNINGS_AS_ERRORS -Werror)

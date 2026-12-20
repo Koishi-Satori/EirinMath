@@ -351,7 +351,7 @@ namespace detail
         I r_work;
         if constexpr(2 * best_fraction <= 61)
         {
-            // floor(ln2·2^55) << 6 = 0x162E42FEFA39EF00ll
+            // floor(ln2*2^55) << 6 = 0x162E42FEFA39EF00ll
             constexpr I ln2_2w = static_cast<I>(0x162E42FEFA39EF00ll >> (61 - 2 * best_fraction));
             constexpr I ln2_hi = ln2_2w >> best_fraction;
             constexpr I ln2_lo = ln2_2w - (ln2_hi << best_fraction);
@@ -946,7 +946,7 @@ namespace detail
         }
     }
 
-    // r(x) = 1/sqrt(1 - x^2)，x in [0, 1/sqrt(2)] (t = x^2 in [0, 1/2]).
+    // r(x) = 1/sqrt(1 - x^2), x in [0, 1/sqrt(2)] (t = x^2 in [0, 1/2]).
     // use deg-12 64-bit minimax.
     template <typename T, typename I, unsigned int f, bool r>
     EIRIN_ALWAYS_INLINE constexpr fixed_num<T, I, f, r> rsqrt_1mx2(fixed_num<T, I, f, r> x) noexcept
@@ -1028,7 +1028,7 @@ namespace detail
             }
             else
             {
-                // sqrt_mantissa_table[idx] ≈ 2^16·sqrt(idx), multiply by sqrt(2) ≈ 46341/2^15.
+                // sqrt_mantissa_table[idx] ~ 2^16*sqrt(idx), multiply by sqrt(2) ~ 46341/2^15.
                 const int sh = (nb - 45) / 2;
                 const int total = 15 - sh;
                 g0 = total >= 0 ? (g0 * 46341u) >> total : (g0 * 46341u) << static_cast<unsigned>(-total);
@@ -1052,8 +1052,8 @@ namespace detail
         static constexpr unsigned int fraction = f + (digits - f) / 3u + 4u;
     };
 
-    // extended frexp: x = m·2^e, m ∈ [0.5, 1), and keep the sign.
-    // return: m_raw = m·2^F (F = cbrt_scales::F), exponent is given by e.
+    // extended frexp: x = m*2^e, m in [0.5, 1), and keep the sign.
+    // return: m_raw = m*2^F (F = cbrt_scales::F), exponent is given by e.
     // this version should has enough precision for cbrt.
     template <typename T, typename I, unsigned int f, bool r>
     EIRIN_ALWAYS_INLINE constexpr I cbrt_frexp(fixed_num<T, I, f, r> x, int& e) noexcept
@@ -1106,9 +1106,9 @@ namespace detail
     template <typename T, typename I, unsigned int f, bool r>
     EIRIN_ALWAYS_INLINE constexpr fixed_num<T, I, f, r> asin_impl(fixed_num<T, I, f, r> x) noexcept
     {
-        // glibc-style piecewise polynomial (e_asin.c): asin(x) = x·Q(t), t = x².
+        // glibc-style piecewise polynomial (e_asin.c): asin(x) = x*Q(t), t = x^2.
         //   Q1 on [0, 1/4]   (|x| <= 1/2),   deg 8, 32-bit coeff err ~2^-37
-        //   Q2 on [1/4, 1/2] (|x| <= 1/√2), deg 8, 32-bit coeff err ~2^-35
+        //   Q2 on [1/4, 1/2] (|x| <= 1/sqrt(2)), deg 8, 32-bit coeff err ~2^-35
         using fixed = fixed_num<T, I, f, r>;
         const auto t = x * x;
         if(x <= fixed(1) / 2) // this branch is small enough - no need to optimize.

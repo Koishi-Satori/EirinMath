@@ -416,7 +416,7 @@ EIRIN_MATH_FUNC_API fixed_num<T, I, f, r> sqrt(fixed_num<T, I, f, r> fp) noexcep
             int sh = (e - 11) / 2 + static_cast<int>(f) / 2 - 16;
             if((e & 1) == 0)
             {
-                // round(sqrt(2)·2^15) = 46341
+                // round(sqrt(2)*2^15) = 46341
                 seed = (seed * 46341) >> 15; // *sqrt(2)
             }
             seed = sh >= 0 ? seed << sh : seed >> (-sh);
@@ -611,7 +611,7 @@ EIRIN_MATH_FUNC_API fixed_num<T, I, f, r> asin(fixed_num<T, I, f, r> fp) EIRIN_M
         {
             using U = traits::make_unsigned_t<T>;
             const auto A = static_cast<U>(a.internal_value());
-            const U D = (static_cast<U>(1) << f) - A; // (1 - a)·2^f
+            const U D = (static_cast<U>(1) << f) - A; // (1 - a)*2^f
             const auto z = fixed::from_internal_value(static_cast<T>(detail::pow_rshift(static_cast<T>(D), 1u)));
             const U N = D << (f + 1); // N < 2^64 for a > 1/sqrt(2), f <= 32
             const auto w = fixed::from_internal_value(static_cast<T>(detail::fast_isqrt_u64(N)));
@@ -693,7 +693,7 @@ EIRIN_MATH_FUNC_API fixed_num<T, I, f, r> cbrt(fixed_num<T, I, f, r> fp) noexcep
     const bool neg = m < 0;
     const I a = neg ? -m : m; // improves mantissa
 
-    // u = cbrt(a)·2^F horner
+    // u = cbrt(a)*2^F horner
     constexpr auto c0 = detail::eval_dyadic<I, F>("0x1.6b69cba168ff2p-2"); //  0.354895765043919842
     constexpr auto c1 = detail::eval_dyadic<I, F>("0x1.8218dde9028b4p0"); //  1.508191937815849037
     constexpr auto c2 = detail::eval_dyadic<I, F>("-0x1.0eb8277cd8d5dp1"); // -2.114994941673713047

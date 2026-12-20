@@ -1540,7 +1540,7 @@ struct numeric_limits<eirin::fixed_num<T, I, f, r>>
     static constexpr int calc_digits10() noexcept
     {
         // digits10 = floor((sizeof(T) * 8 - 1) * log10(2)).
-        // Use the rational approximation log10(2) ≈ 643 / 2136 (error ~3.3e-8).
+        // Use the rational approximation log10(2) = 643 / 2136 (error ~3.3e-8).
         // For every bit width that can occur in practice (n <= 1024),
         // n * log10(2) is at least 1.4e-3 away from the nearest integer,
         // far larger than the accumulated approximation error, so the
