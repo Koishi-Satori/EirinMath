@@ -786,14 +786,19 @@ public:
                 int_part /= base;
                 if(iter == buffer.end())
                 {
-                    while(iter-- != buffer.begin())
+                    while(iter != buffer.begin())
+                    {
+                        --iter;
                         put_char(*iter);
-                    iter = buffer.begin();
+                    }
                 }
             }
         }
-        while(iter-- != buffer.begin())
+        while(iter != buffer.begin())
+        {
+            --iter;
             put_char(*iter);
+        }
 
         if(value != 0)
         {

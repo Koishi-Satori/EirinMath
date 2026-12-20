@@ -1,4 +1,5 @@
 #include "test_config.hpp"
+#include "test_runtime.hpp"
 #include <gtest/gtest.h>
 #include <algorithm>
 #include <array>
@@ -1103,7 +1104,7 @@ TEST(FixedNum, Random)
 #ifdef EIRIN_MATH_HAS_INT128
     eirin::pcg2014_64 pcg_64(rd());
     eirin::mt19937_64 mt_64(rd());
-    eirin::fixed_int_distribution_adapter<fixed64, std::uniform_int_distribution<>> dist_64;
+    eirin::fixed_int_distribution_adapter<fixed64, std::uniform_int_distribution<int64_t>> dist_64;
     std::array<fixed64, 10> values_64;
     test_random(pcg_64, dist_64, values_64, "Fixed64 PCG2014");
     test_random(mt_64, dist_64, values_64, "Fixed64 MT19937");

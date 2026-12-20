@@ -1,3 +1,4 @@
+#include "test_runtime.hpp"
 #include <gtest/gtest.h>
 #include <eirin/fixed.hpp>
 #include <eirin/detail/simd/abi.hpp>
