@@ -6,7 +6,9 @@
 #include <version>
 #include <string>
 #include <algorithm>
+#include <type_traits>
 #include "../fixed.hpp"
+#include "../vec.hpp"
 #ifdef __cpp_lib_format
 #    define EIRIN_HAS_LIB_FORMAT __cpp_lib_format
 #    include <format>
@@ -503,6 +505,69 @@ public:
 
 private:
     my_base_fmt m_fmt;
+};
+
+template <std::size_t N, typename T, typename CharT>
+struct std::formatter<eirin::tvec<N, T>, CharT>
+{
+public:
+    constexpr auto parse(std::basic_format_parse_context<CharT>& ctx)
+        -> typename std::basic_format_parse_context<CharT>::iterator
+    {
+        auto it = ctx.begin();
+        const auto end = ctx.end();
+
+        // The optional ``n`` flag suppresses the surrounding parentheses.
+        if(it != end && *it == static_cast<CharT>('n'))
+        {
+            m_no_brackets = true;
+            ++it;
+        }
+
+        if(it != end && *it != static_cast<CharT>('}'))
+        {
+            EIRIN_THROW_EXCEPTION(
+                std::format_error, "invalid format specifier for vec"
+            );
+        }
+
+        return it;
+    }
+
+    template <typename FormatContext>
+    auto format(const eirin::tvec<N, T>& v, FormatContext& ctx) const
+        -> typename FormatContext::iterator
+    {
+        auto out = ctx.out();
+
+        if(!m_no_brackets)
+            *out++ = static_cast<CharT>('(');
+
+        for(std::size_t i = 0; i < N; ++i)
+        {
+            if(i != 0)
+            {
+                *out++ = static_cast<CharT>(',');
+                *out++ = static_cast<CharT>(' ');
+            }
+            out = format_element(out, v[i]);
+        }
+
+        if(!m_no_brackets)
+            *out++ = static_cast<CharT>(')');
+
+        return out;
+    }
+
+private:
+    bool m_no_brackets = false;
+
+    template <typename OutputIt>
+    static auto format_element(OutputIt out, const T& value) -> OutputIt
+    {
+        static constexpr CharT fmt[3]{'{', '}', '\0'};
+        return std::format_to(out, fmt, value);
+    }
 };
 
 #endif

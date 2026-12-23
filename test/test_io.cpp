@@ -35,6 +35,25 @@ TEST(Fixed32, StdFormat)
     EXPECT_EQ(std::format("{:.4f}", fixed32::pi()), "3.1415");
 }
 
+TEST(Vec, StdFormat)
+{
+    using namespace eirin;
+
+    {
+        vec2i v(0, 1);
+        EXPECT_EQ(std::format("{}", v), "(0, 1)");
+        EXPECT_EQ(std::format("{:n}", v), "0, 1");
+        EXPECT_EQ(std::format(L"{}", v), L"(0, 1)");
+        EXPECT_EQ(std::format(L"{:n}", v), L"0, 1");
+    }
+
+    {
+        vec3i v(0, 1, 2);
+        EXPECT_EQ(std::format("{}", v), "(0, 1, 2)");
+        EXPECT_EQ(std::format("{:n}", v), "0, 1, 2");
+    }
+}
+
 #endif
 
 TEST(Fixed32, OStream)
