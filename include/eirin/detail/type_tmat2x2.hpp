@@ -137,14 +137,17 @@ public:
     /* Accesses */
 
     /*
-        The accessors come in two behaviour: operator[](i), at(i) and
-        element(i) take a column index and give a reference to a col_type;
-        operator()(r, c), at(r, c) and element(r, c) take a row and a column
-        index and give a reference to a value_type.
+        The accessors come in two behaviour: operator[](i), column(i), at(i)
+        and element(i) take a column index and give a reference to a
+        col_type; operator()(r, c), at(r, c) and element(r, c) take a row
+        and a column index and give a reference to a value_type. row(i)
+        returns the i-th row as a row_type by value, as the column major
+        storage keeps rows non-contiguous.
 
         For C++23 with multi-dim subscript, operator[](r, c) is also available.
 
-        The operators[] check the index with an assertion in debug builds only and UB in runtime;
+        operator[], column() and row() check the index with an assertion in
+        debug builds only and UB in runtime;
         at() throws std::out_of_range on an out of range index;
         element() wraps it around.
     */
@@ -335,6 +338,51 @@ public:
      * @return const reference to the wrapped element, i.e. a `value_type`.
      */
     EIRIN_MATH_SMALL_FUNC_API const value_type& element(std::integral auto r, std::integral auto c) const noexcept EIRIN_MATRIX_FUNC_ACCESSES_IMPL(element, r, c);
+
+    /**
+     * @brief Get the i-th column of the matrix.
+     *
+     * @param i the column index
+     * @note any index out of matrix indexes range is UB.
+     * @return reference to the i-th column, i.e. a `col_type`.
+     */
+    EIRIN_MATH_SMALL_FUNC_API col_type& column(size_type i) noexcept
+    {
+        EIRIN_INDEX_LENGTH_ASSERT(i, this->cols());
+        return this->m_value[i];
+    }
+
+    /**
+     * @brief Get the i-th column of the matrix.
+     *
+     * @param i the column index
+     * @note any index out of matrix indexes range is UB.
+     * @return const reference to the i-th column, i.e. a `col_type`.
+     */
+    EIRIN_MATH_SMALL_FUNC_API const col_type& column(size_type i) const noexcept
+    {
+        EIRIN_INDEX_LENGTH_ASSERT(i, this->cols());
+        return this->m_value[i];
+    }
+
+    /**
+     * @brief Get the i-th row of the matrix.
+     *
+     * @param i the row index
+     * @note any index out of matrix indexes range is UB.
+     * @return the i-th row as a `row_type`; the column major storage does not
+     *         keep a row contiguous, so the row is returned by value.
+     */
+    EIRIN_MATH_SMALL_FUNC_API row_type row(size_type i) const noexcept
+    {
+        EIRIN_INDEX_LENGTH_ASSERT(i, this->rows());
+        row_type result;
+        for(size_type c = 0; c < this->cols(); ++c)
+        {
+            result[c] = this->m_value[c][i];
+        }
+        return result;
+    }
 
 #undef EIRIN_MATRIX_FUNC_ACCESSES_IMPL
 
