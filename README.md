@@ -306,6 +306,8 @@ mat3<int> m(
 
 auto col0 = m[0];       // (1, 2, 3)
 int value = m(2, 0);    // row 2, column 0 == 7
+auto row0 = m.row(0);       // (1, 4, 7), returned by value
+auto col1 = m.column(1);    // (4, 5, 6), a reference to the stored column
 ```
 
 The matrix API includes:
@@ -315,6 +317,8 @@ The matrix API includes:
 - algebraic matrix multiplication, matrix/vector multiplication, and valid
   rectangular products;
 - `transpose` for all supported shapes;
+- `row(i)` and `column(i)` accessors for all supported shapes; `column(i)`
+  returns a reference into the matrix, while `row(i)` returns a copy;
 - `determinant` and `inverse` for square matrices; inverse requires a
   fractional scalar type and is undefined for singular matrices;
 - `data()` and `to_array()` views in column-major contiguous order.

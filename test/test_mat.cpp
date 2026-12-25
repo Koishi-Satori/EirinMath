@@ -371,6 +371,63 @@ TEST(Mat, CheckedAccess)
     EXPECT_EQ(m(1, 1), 44);
 }
 
+// ==================== Row / Column Access ====================
+TEST(Mat, RowColumnAccess)
+{
+    mat2<int> m(1, 2, 3, 4); // [[1, 3], [2, 4]]
+    const mat2<int> cm(1, 2, 3, 4);
+
+    EXPECT_EQ(m.column(0), (tvec<2, int>(1, 2)));
+    EXPECT_EQ(m.column(1), (tvec<2, int>(3, 4)));
+    EXPECT_EQ(cm.column(1), (tvec<2, int>(3, 4)));
+    EXPECT_EQ(m.row(0), (tvec<2, int>(1, 3)));
+    EXPECT_EQ(m.row(1), (tvec<2, int>(2, 4)));
+    EXPECT_EQ(cm.row(1), (tvec<2, int>(2, 4)));
+
+    // column() returns a reference into the matrix, row() returns a copy.
+    m.column(1)[0] = 30;
+    EXPECT_EQ(m(0, 1), 30);
+    m.column(0) = tvec<2, int>(11, 12);
+    EXPECT_EQ(m(0, 0), 11);
+    EXPECT_EQ(m(1, 0), 12);
+    auto row_copy = m.row(0);
+    row_copy[0] = 99;
+    EXPECT_EQ(m(0, 0), 11);
+
+    static_assert(std::is_same_v<decltype(m.column(0)), mat2<int>::col_type&>);
+    static_assert(std::is_same_v<decltype(cm.column(0)), const mat2<int>::col_type&>);
+    static_assert(std::is_same_v<decltype(m.row(0)), mat2<int>::row_type>);
+
+    // Non-square shapes: row_type is tvec<cols>, col_type is tvec<rows>.
+    const mat2x3i e(tvec<3, int>(1, 2, 3), tvec<3, int>(4, 5, 6));
+    EXPECT_EQ(e.rows(), 3u);
+    EXPECT_EQ(e.cols(), 2u);
+    EXPECT_EQ(e.row(0), (tvec<2, int>(1, 4)));
+    EXPECT_EQ(e.row(2), (tvec<2, int>(3, 6)));
+    EXPECT_EQ(e.column(1), (tvec<3, int>(4, 5, 6)));
+
+    const mat3x2i g(tvec<2, int>(1, 2), tvec<2, int>(3, 4), tvec<2, int>(5, 6));
+    EXPECT_EQ(g.row(0), (tvec<3, int>(1, 3, 5)));
+    EXPECT_EQ(g.row(1), (tvec<3, int>(2, 4, 6)));
+    EXPECT_EQ(g.column(2), (tvec<2, int>(5, 6)));
+
+    mat3<int> h(1, 2, 3, 4, 5, 6, 7, 8, 9); // column major
+    EXPECT_EQ(h.row(0), (tvec<3, int>(1, 4, 7)));
+    EXPECT_EQ(h.column(2), (tvec<3, int>(7, 8, 9)));
+
+    mat4<int> q(1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16);
+    EXPECT_EQ(q.row(1), (tvec<4, int>(2, 6, 10, 14)));
+    EXPECT_EQ(q.column(3), (tvec<4, int>(13, 14, 15, 16)));
+
+    // row() and column() are available in constant expressions.
+    constexpr mat3<int> kc(1, 2, 3, 4, 5, 6, 7, 8, 9);
+    static_assert(kc.row(2) == tvec<3, int>(3, 6, 9));
+    static_assert(kc.column(1) == tvec<3, int>(4, 5, 6));
+    constexpr mat2x3i ke(tvec<3, int>(1, 2, 3), tvec<3, int>(4, 5, 6));
+    static_assert(ke.row(1) == tvec<2, int>(2, 5));
+    static_assert(ke.column(0) == tvec<3, int>(1, 2, 3));
+}
+
 // ==================== Arithmetic ====================
 TEST(Mat, Arithmetic)
 {
