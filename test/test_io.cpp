@@ -69,6 +69,16 @@ TEST(Matrix, StdFormat)
     }
 
     {
+        mat2x3i m(vec3i(1, 2, 3), vec3i(4, 5, 6));
+        EXPECT_EQ(std::format("{}", m), "((1, 2, 3), (4, 5, 6))");
+        EXPECT_EQ(std::format("{:c}", m), "((1, 2, 3), (4, 5, 6))");
+        EXPECT_EQ(std::format("{:r}", m), "((1, 4), (2, 5), (3, 6))");
+        EXPECT_EQ(std::format("{:n}", m), "1, 2, 3, 4, 5, 6");
+        EXPECT_EQ(std::format("{:cn}", m), "1, 2, 3, 4, 5, 6");
+        EXPECT_EQ(std::format("{:rn}", m), "1, 4, 2, 5, 3, 6");
+    }
+
+    {
         mat2<int> m(vec2i(0, 1), vec2i(2, 3));
         EXPECT_EQ(std::format(L"{}", m), L"((0, 1), (2, 3))");
         EXPECT_EQ(std::format(L"{:c}", m), L"((0, 1), (2, 3))");
