@@ -31,7 +31,7 @@ message(STATUS "EirinMath: GoogleTest from ${_eirin_gtest_source}")
 # ---------------------------------------------------------------------------
 # Unit tests
 # ---------------------------------------------------------------------------
-set(EIRIN_TEST_SOURCES main.cpp test_io.cpp test_sat_arith.cpp test_vec.cpp)
+set(EIRIN_TEST_SOURCES main.cpp test_io.cpp test_sat_arith.cpp test_vec.cpp test_mat.cpp)
 
 add_executable(eirin_math.test ${EIRIN_TEST_SOURCES})
 target_link_libraries(eirin_math.test PRIVATE EirinMath::math GTest::gtest)

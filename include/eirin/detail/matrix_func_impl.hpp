@@ -158,6 +158,56 @@ struct compute_transpose<2, 3, T, matrix_scalar_kernel>
 };
 
 template <typename T>
+struct compute_transpose<2, 4, T, matrix_scalar_kernel>
+{
+    EIRIN_MATH_SMALL_FUNC_API static typename tmat<2, 4, T>::transpose_type eval(const tmat<2, 4, T>& mat) noexcept
+    {
+        using transpose_type = typename tmat<2, 4, T>::transpose_type;
+        transpose_type result;
+        // transpose: T[c][r] = M[r][c]
+        result[0][0] = mat[0][0];
+        result[0][1] = mat[1][0];
+
+        result[1][0] = mat[0][1];
+        result[1][1] = mat[1][1];
+
+        result[2][0] = mat[0][2];
+        result[2][1] = mat[1][2];
+
+        result[3][0] = mat[0][3];
+        result[3][1] = mat[1][3];
+        return result;
+    }
+};
+
+template <typename T>
+struct compute_transpose<3, 4, T, matrix_scalar_kernel>
+{
+    EIRIN_MATH_SMALL_FUNC_API static typename tmat<3, 4, T>::transpose_type eval(const tmat<3, 4, T>& mat) noexcept
+    {
+        using transpose_type = typename tmat<3, 4, T>::transpose_type;
+        transpose_type result;
+        // transpose: T[c][r] = M[r][c]
+        result[0][0] = mat[0][0];
+        result[0][1] = mat[1][0];
+        result[0][2] = mat[2][0];
+
+        result[1][0] = mat[0][1];
+        result[1][1] = mat[1][1];
+        result[1][2] = mat[2][1];
+
+        result[2][0] = mat[0][2];
+        result[2][1] = mat[1][2];
+        result[2][2] = mat[2][2];
+
+        result[3][0] = mat[0][3];
+        result[3][1] = mat[1][3];
+        result[3][2] = mat[2][3];
+        return result;
+    }
+};
+
+template <typename T>
 struct compute_transpose<3, 2, T, matrix_scalar_kernel>
 {
     EIRIN_MATH_SMALL_FUNC_API static typename tmat<3, 2, T>::transpose_type eval(const tmat<3, 2, T>& mat) noexcept
@@ -171,6 +221,53 @@ struct compute_transpose<3, 2, T, matrix_scalar_kernel>
         result[1][0] = mat[0][1];
         result[1][1] = mat[1][1];
         result[1][2] = mat[2][1];
+        return result;
+    }
+};
+
+template <typename T>
+struct compute_transpose<4, 2, T, matrix_scalar_kernel>
+{
+    EIRIN_MATH_SMALL_FUNC_API static typename tmat<4, 2, T>::transpose_type eval(const tmat<4, 2, T>& mat) noexcept
+    {
+        using transpose_type = typename tmat<4, 2, T>::transpose_type;
+        transpose_type result;
+        // transpose: T[c][r] = M[r][c]
+        result[0][0] = mat[0][0];
+        result[0][1] = mat[1][0];
+        result[0][2] = mat[2][0];
+        result[0][3] = mat[3][0];
+
+        result[1][0] = mat[0][1];
+        result[1][1] = mat[1][1];
+        result[1][2] = mat[2][1];
+        result[1][3] = mat[3][1];
+        return result;
+    }
+};
+
+template <typename T>
+struct compute_transpose<4, 3, T, matrix_scalar_kernel>
+{
+    EIRIN_MATH_SMALL_FUNC_API static typename tmat<4, 3, T>::transpose_type eval(const tmat<4, 3, T>& mat) noexcept
+    {
+        using transpose_type = typename tmat<4, 3, T>::transpose_type;
+        transpose_type result;
+        // transpose: T[c][r] = M[r][c]
+        result[0][0] = mat[0][0];
+        result[0][1] = mat[1][0];
+        result[0][2] = mat[2][0];
+        result[0][3] = mat[3][0];
+
+        result[1][0] = mat[0][1];
+        result[1][1] = mat[1][1];
+        result[1][2] = mat[2][1];
+        result[1][3] = mat[3][1];
+
+        result[2][0] = mat[0][2];
+        result[2][1] = mat[1][2];
+        result[2][2] = mat[2][2];
+        result[2][3] = mat[3][2];
         return result;
     }
 };

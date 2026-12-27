@@ -125,7 +125,7 @@ public:
     constexpr tmat(const tvec<4, V1T>& v1, const tvec<4, V2T>& v2, const tvec<4, V3T>& v3, const tvec<4, V4T>& v4)
         : m_value{col_type{v1}, col_type{v2}, col_type{v3}, col_type{v4}} {};
 
-    /* TODO: Matrix Constructors */
+    /* Matrix Constructors */
 
     template <typename U>
     constexpr tmat(const tmat<4, 4, U>& mat)
@@ -150,6 +150,30 @@ public:
               col_type(T{0}, T{0}, T{1}, T{0}),
               col_type(T{0}, T{0}, T{0}, T{1})
           } {};
+
+    template <typename U>
+    constexpr tmat(const tmat<2, 3, U>& mat)
+        : m_value{col_type(mat[0], T{0}), col_type(mat[1], T{0}), col_type(T{0}, T{0}, T{1}, T{0}), col_type(T{0}, T{0}, T{0}, T{1})} {};
+
+    template <typename U>
+    constexpr tmat(const tmat<3, 2, U>& mat)
+        : m_value{col_type(mat[0], T{0}, T{0}), col_type(mat[1], T{0}, T{0}), col_type(mat[2], T{1}, T{0}), col_type(T{0}, T{0}, T{0}, T{1})} {};
+
+    template <typename U>
+    constexpr tmat(const tmat<2, 4, U>& mat)
+        : m_value{col_type(mat[0]), col_type(mat[1]), col_type(T{0}, T{0}, T{1}, T{0}), col_type(T{0}, T{0}, T{0}, T{1})} {};
+
+    template <typename U>
+    constexpr tmat(const tmat<4, 2, U>& mat)
+        : m_value{col_type(mat[0], T{0}, T{0}), col_type(mat[1], T{0}, T{0}), col_type(mat[2], T{1}, T{0}), col_type(mat[3], T{0}, T{1})} {};
+
+    template <typename U>
+    constexpr tmat(const tmat<3, 4, U>& mat)
+        : m_value{col_type(mat[0]), col_type(mat[1]), col_type(mat[2]), col_type(T{0}, T{0}, T{0}, T{1})} {};
+
+    template <typename U>
+    constexpr tmat(const tmat<4, 3, U>& mat)
+        : m_value{col_type(mat[0], T{0}), col_type(mat[1], T{0}), col_type(mat[2], T{0}), col_type(mat[3], T{1})} {};
 
     /// Contiguous view of the column major elements, for SIMD loads and API
     /// interop (the layout `glUniformMatrix*fv(..., GL_FALSE, ...)` expects).
@@ -641,7 +665,40 @@ EIRIN_MATH_FUNC_API tmat<4, 4, T> operator*(const tmat<4, 4, T>& mat1, const tma
     return detail::matrix::multiply(mat1, mat2);
 }
 
-// TODO: add multiply with other shape of matrix later. (4x4 * 2x4/3x4)
+template <typename T>
+EIRIN_MATH_FUNC_API tmat<2, 4, T> operator*(const tmat<4, 4, T>& mat1, const tmat<2, 4, T>& mat2) noexcept
+{
+    return tmat<2, 4, T>(
+        mat1[0][0] * mat2[0][0] + mat1[1][0] * mat2[0][1] + mat1[2][0] * mat2[0][2] + mat1[3][0] * mat2[0][3],
+        mat1[0][1] * mat2[0][0] + mat1[1][1] * mat2[0][1] + mat1[2][1] * mat2[0][2] + mat1[3][1] * mat2[0][3],
+        mat1[0][2] * mat2[0][0] + mat1[1][2] * mat2[0][1] + mat1[2][2] * mat2[0][2] + mat1[3][2] * mat2[0][3],
+        mat1[0][3] * mat2[0][0] + mat1[1][3] * mat2[0][1] + mat1[2][3] * mat2[0][2] + mat1[3][3] * mat2[0][3],
+        mat1[0][0] * mat2[1][0] + mat1[1][0] * mat2[1][1] + mat1[2][0] * mat2[1][2] + mat1[3][0] * mat2[1][3],
+        mat1[0][1] * mat2[1][0] + mat1[1][1] * mat2[1][1] + mat1[2][1] * mat2[1][2] + mat1[3][1] * mat2[1][3],
+        mat1[0][2] * mat2[1][0] + mat1[1][2] * mat2[1][1] + mat1[2][2] * mat2[1][2] + mat1[3][2] * mat2[1][3],
+        mat1[0][3] * mat2[1][0] + mat1[1][3] * mat2[1][1] + mat1[2][3] * mat2[1][2] + mat1[3][3] * mat2[1][3]
+    );
+}
+
+template <typename T>
+EIRIN_MATH_FUNC_API tmat<3, 4, T> operator*(const tmat<4, 4, T>& mat1, const tmat<3, 4, T>& mat2) noexcept
+{
+    return tmat<3, 4, T>(
+        mat1[0][0] * mat2[0][0] + mat1[1][0] * mat2[0][1] + mat1[2][0] * mat2[0][2] + mat1[3][0] * mat2[0][3],
+        mat1[0][1] * mat2[0][0] + mat1[1][1] * mat2[0][1] + mat1[2][1] * mat2[0][2] + mat1[3][1] * mat2[0][3],
+        mat1[0][2] * mat2[0][0] + mat1[1][2] * mat2[0][1] + mat1[2][2] * mat2[0][2] + mat1[3][2] * mat2[0][3],
+        mat1[0][3] * mat2[0][0] + mat1[1][3] * mat2[0][1] + mat1[2][3] * mat2[0][2] + mat1[3][3] * mat2[0][3],
+        mat1[0][0] * mat2[1][0] + mat1[1][0] * mat2[1][1] + mat1[2][0] * mat2[1][2] + mat1[3][0] * mat2[1][3],
+        mat1[0][1] * mat2[1][0] + mat1[1][1] * mat2[1][1] + mat1[2][1] * mat2[1][2] + mat1[3][1] * mat2[1][3],
+        mat1[0][2] * mat2[1][0] + mat1[1][2] * mat2[1][1] + mat1[2][2] * mat2[1][2] + mat1[3][2] * mat2[1][3],
+        mat1[0][3] * mat2[1][0] + mat1[1][3] * mat2[1][1] + mat1[2][3] * mat2[1][2] + mat1[3][3] * mat2[1][3],
+        mat1[0][0] * mat2[2][0] + mat1[1][0] * mat2[2][1] + mat1[2][0] * mat2[2][2] + mat1[3][0] * mat2[2][3],
+        mat1[0][1] * mat2[2][0] + mat1[1][1] * mat2[2][1] + mat1[2][1] * mat2[2][2] + mat1[3][1] * mat2[2][3],
+        mat1[0][2] * mat2[2][0] + mat1[1][2] * mat2[2][1] + mat1[2][2] * mat2[2][2] + mat1[3][2] * mat2[2][3],
+        mat1[0][3] * mat2[2][0] + mat1[1][3] * mat2[2][1] + mat1[2][3] * mat2[2][2] + mat1[3][3] * mat2[2][3]
+    );
+}
+
 
 template <typename T>
 EIRIN_MATH_FUNC_API tmat<4, 4, T> operator/(const tmat<4, 4, T>& mat, T scalar) noexcept
