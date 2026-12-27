@@ -54,6 +54,31 @@ TEST(Vec, StdFormat)
     }
 }
 
+TEST(Matrix, StdFormat)
+{
+    using namespace eirin;
+
+    {
+        mat2<int> m(vec2i(0, 1), vec2i(2, 3));
+        EXPECT_EQ(std::format("{}", m), "((0, 1), (2, 3))");
+        EXPECT_EQ(std::format("{:c}", m), "((0, 1), (2, 3))");
+        EXPECT_EQ(std::format("{:r}", m), "((0, 2), (1, 3))");
+        EXPECT_EQ(std::format("{:n}", m), "0, 1, 2, 3");
+        EXPECT_EQ(std::format("{:cn}", m), "0, 1, 2, 3");
+        EXPECT_EQ(std::format("{:rn}", m), "0, 2, 1, 3");
+    }
+
+    {
+        mat2<int> m(vec2i(0, 1), vec2i(2, 3));
+        EXPECT_EQ(std::format(L"{}", m), L"((0, 1), (2, 3))");
+        EXPECT_EQ(std::format(L"{:c}", m), L"((0, 1), (2, 3))");
+        EXPECT_EQ(std::format(L"{:r}", m), L"((0, 2), (1, 3))");
+        EXPECT_EQ(std::format(L"{:n}", m), L"0, 1, 2, 3");
+        EXPECT_EQ(std::format(L"{:cn}", m), L"0, 1, 2, 3");
+        EXPECT_EQ(std::format(L"{:rn}", m), L"0, 2, 1, 3");
+    }
+}
+
 #endif
 
 TEST(Fixed32, OStream)
