@@ -6,7 +6,10 @@
 #include <version>
 #include <string>
 #include <algorithm>
+#include <type_traits>
 #include "../fixed.hpp"
+#include "../vec.hpp"
+#include "../mat.hpp"
 #ifdef __cpp_lib_format
 #    define EIRIN_HAS_LIB_FORMAT __cpp_lib_format
 #    include <format>
@@ -503,6 +506,173 @@ public:
 
 private:
     my_base_fmt m_fmt;
+};
+
+template <std::size_t N, typename T, typename CharT>
+struct std::formatter<eirin::tvec<N, T>, CharT>
+{
+public:
+    constexpr auto parse(std::basic_format_parse_context<CharT>& ctx)
+        -> typename std::basic_format_parse_context<CharT>::iterator
+    {
+        auto it = ctx.begin();
+        const auto end = ctx.end();
+
+        // The optional ``n`` flag suppresses the surrounding parentheses.
+        if(it != end && *it == static_cast<CharT>('n'))
+        {
+            m_no_brackets = true;
+            ++it;
+        }
+
+        if(it != end && *it != static_cast<CharT>('}'))
+        {
+            EIRIN_THROW_EXCEPTION(
+                std::format_error, "invalid format specifier for vec"
+            );
+        }
+
+        return it;
+    }
+
+    template <typename FormatContext>
+    auto format(const eirin::tvec<N, T>& v, FormatContext& ctx) const
+        -> typename FormatContext::iterator
+    {
+        auto out = ctx.out();
+
+        if(!m_no_brackets)
+            *out++ = static_cast<CharT>('(');
+
+        for(std::size_t i = 0; i < N; ++i)
+        {
+            if(i != 0)
+            {
+                *out++ = static_cast<CharT>(',');
+                *out++ = static_cast<CharT>(' ');
+            }
+            out = format_element(out, v[i]);
+        }
+
+        if(!m_no_brackets)
+            *out++ = static_cast<CharT>(')');
+
+        return out;
+    }
+
+    void set_no_brackets() noexcept
+    {
+        m_no_brackets = true;
+    }
+
+private:
+    bool m_no_brackets = false;
+
+    template <typename OutputIt>
+    static auto format_element(OutputIt out, const T& value) -> OutputIt
+    {
+        static constexpr CharT fmt[3]{'{', '}', '\0'};
+        return std::format_to(out, fmt, value);
+    }
+};
+
+template <std::size_t C, std::size_t R, typename T, typename CharT>
+struct std::formatter<eirin::tmat<C, R, T>, CharT>
+{
+public:
+    using mat_type = eirin::tmat<C, R, T>;
+    using col_formatter = std::formatter<typename mat_type::col_type, CharT>;
+    using row_formatter = std::formatter<typename mat_type::row_type, CharT>;
+
+    constexpr auto parse(std::basic_format_parse_context<CharT>& ctx)
+        -> typename std::basic_format_parse_context<CharT>::iterator
+    {
+        auto it = ctx.begin();
+        const auto end = ctx.end();
+
+        bool layout_set = false;
+        bool no_brackets_set = false;
+
+        while(it != end && *it != static_cast<CharT>('}'))
+        {
+            if((*it == static_cast<CharT>('c') || *it == static_cast<CharT>('r')) && !layout_set)
+            {
+                // ``c`` selects column-major order (the default), ``r`` select
+                // row-major order.
+                m_col_major = (*it == static_cast<CharT>('c'));
+                layout_set = true;
+                ++it;
+            }
+            else if(*it == static_cast<CharT>('n') && !no_brackets_set)
+            {
+                // ``n`` suppresses the matrix parentheses (and the
+                // parentheses around each row or column).
+                m_no_brackets = true;
+                no_brackets_set = true;
+                ++it;
+            }
+            else
+            {
+                EIRIN_THROW_EXCEPTION(
+                    std::format_error, "invalid format specifier for mat"
+                );
+            }
+        }
+
+        return it;
+    }
+
+    template <typename FormatContext>
+    auto format(const mat_type& m, FormatContext& ctx) const
+        -> typename FormatContext::iterator
+    {
+        auto out = ctx.out();
+
+        if(!m_no_brackets)
+            *out++ = static_cast<CharT>('(');
+
+        if(m_col_major)
+        {
+            col_formatter fmt;
+            if(m_no_brackets)
+                fmt.set_no_brackets();
+            for(std::size_t i = 0; i < mat_type::cols(); ++i)
+            {
+                if(i != 0)
+                {
+                    *out++ = static_cast<CharT>(',');
+                    *out++ = static_cast<CharT>(' ');
+                }
+                ctx.advance_to(out);
+                out = fmt.format(m.column(i), ctx);
+            }
+        }
+        else
+        {
+            row_formatter fmt;
+            if(m_no_brackets)
+                fmt.set_no_brackets();
+            for(std::size_t i = 0; i < mat_type::rows(); ++i)
+            {
+                if(i != 0)
+                {
+                    *out++ = static_cast<CharT>(',');
+                    *out++ = static_cast<CharT>(' ');
+                }
+                ctx.advance_to(out);
+                out = fmt.format(m.row(i), ctx);
+            }
+        }
+
+        if(!m_no_brackets)
+            *out++ = static_cast<CharT>(')');
+
+        return out;
+    }
+
+private:
+    bool m_col_major = true;
+    bool m_no_brackets = false;
 };
 
 #endif

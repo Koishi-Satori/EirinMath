@@ -35,6 +35,60 @@ TEST(Fixed32, StdFormat)
     EXPECT_EQ(std::format("{:.4f}", fixed32::pi()), "3.1415");
 }
 
+TEST(Vec, StdFormat)
+{
+    using namespace eirin;
+
+    {
+        vec2i v(0, 1);
+        EXPECT_EQ(std::format("{}", v), "(0, 1)");
+        EXPECT_EQ(std::format("{:n}", v), "0, 1");
+        EXPECT_EQ(std::format(L"{}", v), L"(0, 1)");
+        EXPECT_EQ(std::format(L"{:n}", v), L"0, 1");
+    }
+
+    {
+        vec3i v(0, 1, 2);
+        EXPECT_EQ(std::format("{}", v), "(0, 1, 2)");
+        EXPECT_EQ(std::format("{:n}", v), "0, 1, 2");
+    }
+}
+
+TEST(Matrix, StdFormat)
+{
+    using namespace eirin;
+
+    {
+        mat2<int> m(vec2i(0, 1), vec2i(2, 3));
+        EXPECT_EQ(std::format("{}", m), "((0, 1), (2, 3))");
+        EXPECT_EQ(std::format("{:c}", m), "((0, 1), (2, 3))");
+        EXPECT_EQ(std::format("{:r}", m), "((0, 2), (1, 3))");
+        EXPECT_EQ(std::format("{:n}", m), "0, 1, 2, 3");
+        EXPECT_EQ(std::format("{:cn}", m), "0, 1, 2, 3");
+        EXPECT_EQ(std::format("{:rn}", m), "0, 2, 1, 3");
+    }
+
+    {
+        mat2x3i m(vec3i(1, 2, 3), vec3i(4, 5, 6));
+        EXPECT_EQ(std::format("{}", m), "((1, 2, 3), (4, 5, 6))");
+        EXPECT_EQ(std::format("{:c}", m), "((1, 2, 3), (4, 5, 6))");
+        EXPECT_EQ(std::format("{:r}", m), "((1, 4), (2, 5), (3, 6))");
+        EXPECT_EQ(std::format("{:n}", m), "1, 2, 3, 4, 5, 6");
+        EXPECT_EQ(std::format("{:cn}", m), "1, 2, 3, 4, 5, 6");
+        EXPECT_EQ(std::format("{:rn}", m), "1, 4, 2, 5, 3, 6");
+    }
+
+    {
+        mat2<int> m(vec2i(0, 1), vec2i(2, 3));
+        EXPECT_EQ(std::format(L"{}", m), L"((0, 1), (2, 3))");
+        EXPECT_EQ(std::format(L"{:c}", m), L"((0, 1), (2, 3))");
+        EXPECT_EQ(std::format(L"{:r}", m), L"((0, 2), (1, 3))");
+        EXPECT_EQ(std::format(L"{:n}", m), L"0, 1, 2, 3");
+        EXPECT_EQ(std::format(L"{:cn}", m), L"0, 1, 2, 3");
+        EXPECT_EQ(std::format(L"{:rn}", m), L"0, 2, 1, 3");
+    }
+}
+
 #endif
 
 TEST(Fixed32, OStream)
