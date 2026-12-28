@@ -11,6 +11,7 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 # Build options
 # ---------------------------------------------------------------------------
 option(eirin_build_tests "Build unit tests" ON)
+option(eirin_build_module "(Experimental) Build C++20 module" ON)
 option(eirin_build_benchmarks "Build fixed number and double benchmarks" ON)
 option(eirin_build_advanced_benchmark "Build advanced fixed number benchmarks" OFF)
 option(eirin_test_simd_scalar "Build and run scalar SIMD tests" ON)
@@ -70,6 +71,69 @@ target_include_directories(
 )
 
 # ---------------------------------------------------------------------------
+# Optional C++20 module interface
+#
+# The module is only built, exported and installed when eirin_build_module is
+# enabled.  It re-exports the public names of the header library from the
+# eirin module; the headers remain the single source of truth.
+# ---------------------------------------------------------------------------
+set(EIRIN_MODULE_TARGET "")
+
+if(eirin_build_module)
+    set(_eirin_module_supported OFF)
+    set(_eirin_module_reason "")
+
+    if(CMAKE_VERSION VERSION_LESS 3.28)
+        set(_eirin_module_reason "CMake 3.28 or newer is required for CXX_MODULES file sets")
+    elseif(MSVC)
+        if(MSVC_VERSION GREATER_EQUAL 1934)
+            set(_eirin_module_supported ON)
+        else()
+            set(_eirin_module_reason "MSVC 19.34 (VS 17.4) or newer is required")
+        endif()
+    elseif(CMAKE_CXX_COMPILER_ID MATCHES "Clang|AppleClang")
+        if(NOT EMSCRIPTEN AND CMAKE_CXX_COMPILER_VERSION VERSION_GREATER_EQUAL 16)
+            set(_eirin_module_supported ON)
+        else()
+            set(_eirin_module_reason "Clang 16 or newer is required (Emscripten is not supported)")
+        endif()
+    elseif(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+        # GCC 14 still fails to load a module that exports the literal
+        # operators through using-declarations ("Bad file data" in the BMI).
+        if(CMAKE_CXX_COMPILER_VERSION VERSION_GREATER_EQUAL 16)
+            set(_eirin_module_supported ON)
+        else()
+            set(_eirin_module_reason "GCC 16 or newer is required")
+        endif()
+    else()
+        set(_eirin_module_reason "the compiler '${CMAKE_CXX_COMPILER_ID}' is not supported")
+    endif()
+
+    if(_eirin_module_supported)
+        set(EIRIN_MODULE_TARGET eirin_math_module)
+        add_library(eirin_math_module STATIC)
+        add_library(EirinMath::module ALIAS eirin_math_module)
+        set_target_properties(eirin_math_module PROPERTIES EXPORT_NAME module)
+        target_link_libraries(eirin_math_module PUBLIC eirin_math)
+        target_compile_features(eirin_math_module PUBLIC cxx_std_20)
+        target_include_directories(
+            eirin_math_module
+            PUBLIC $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+                   $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>
+        )
+        target_sources(
+            eirin_math_module
+            PUBLIC FILE_SET CXX_MODULES FILES "${CMAKE_CURRENT_SOURCE_DIR}/module/eirin.cppm"
+        )
+    else()
+        message(
+            WARNING
+            "eirin_build_module is enabled, but the C++20 module target is skipped: ${_eirin_module_reason}."
+        )
+    endif()
+endif()
+
+# ---------------------------------------------------------------------------
 # Installation
 #
 # The library is header-only, so the headers are copied into the GNUInstallDirs
@@ -83,6 +147,16 @@ install(
     DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}"
 )
 install(TARGETS eirin_math EXPORT EirinMathTargets)
+if(EIRIN_MODULE_TARGET)
+    install(
+        TARGETS ${EIRIN_MODULE_TARGET}
+        EXPORT EirinMathTargets
+        ARCHIVE DESTINATION "${CMAKE_INSTALL_LIBDIR}"
+        LIBRARY DESTINATION "${CMAKE_INSTALL_LIBDIR}"
+        RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}"
+        FILE_SET CXX_MODULES DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/eirin"
+    )
+endif()
 install(
     EXPORT EirinMathTargets
     FILE EirinMathTargets.cmake

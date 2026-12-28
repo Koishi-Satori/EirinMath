@@ -37,6 +37,15 @@ add_executable(eirin_math.test ${EIRIN_TEST_SOURCES})
 target_link_libraries(eirin_math.test PRIVATE EirinMath::math GTest::gtest)
 eirin_enable_warnings_as_errors(eirin_math.test)
 
+if (TARGET EirinMath::module)
+    add_executable(eirin_math.test.module test_module.cpp)
+    target_link_libraries(eirin_math.test.module PRIVATE EirinMath::module GTest::gtest_main)
+    target_compile_features(eirin_math.test.module PRIVATE cxx_std_20)
+    set_target_properties(eirin_math.test.module PROPERTIES CXX_SCAN_FOR_MODULES ON)
+    eirin_enable_warnings_as_errors(eirin_math.test.module)
+    add_test(NAME test_eirin_math_module COMMAND eirin_math.test.module)
+endif ()
+
 if (eirin_dev_test)
     # The development tests include the AVX2 SIMD helpers, which are only
     # available for x86 GCC/Clang builds.

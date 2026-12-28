@@ -529,11 +529,45 @@ target_link_libraries(my_app PRIVATE EirinMath::math)
 
 `EirinMath::math` is the exported header-only target (the package is compatible within the same major version). When vendoring the project with `add_subdirectory`, the same `EirinMath::math` alias is available.
 
+### C++20 modules (experimental)
+
+When `eirin_build_module` is enabled, the build also provides the
+`EirinMath::module` target backed by `module/eirin.cppm`. The module re-exports
+the public interface of the headers with `export` + `using`; the `detail`
+namespaces are not exported. Headers and module interface can be used in the
+same program.
+
+```cmake
+find_package(EirinMath 1.5 CONFIG REQUIRED)
+target_link_libraries(my_app PRIVATE EirinMath::module)
+```
+
+```c++
+import eirin;
+
+int main()
+{
+    using namespace eirin;
+    fixed32 value = 1.5_f32;
+    return value == fixed32(1.5) ? 0 : 1;
+}
+```
+
+The module target is built, exported, installed, and tested only when
+`eirin_build_module` is `ON`. It requires CMake >= 3.28 and a compiler with
+working C++20 module support: MSVC 19.34+ (VS 17.4+), Clang 16+, or GCC 16+.
+If the option is enabled with an unsupported toolchain, CMake emits a warning
+and skips the module target; the header-only target remains available.
+Consuming projects must scan their sources for modules: use
+`cmake_minimum_required(VERSION 3.28)` or newer (policy CMP0155 `NEW`), or set
+`CXX_SCAN_FOR_MODULES ON` on the consuming target.
+
 Useful CMake options (all boolean, passed as `-D<name>=ON` or `-D<name>=OFF`):
 
 | Option | Default | Description |
 | ------ | ------- | ----------- |
 | `eirin_build_tests` | `ON` | build unit tests |
+| `eirin_build_module` | `ON` | build and install the experimental C++20 module target `EirinMath::module` when supported by the toolchain |
 | `eirin_build_benchmarks` | `ON` | build the fixed-number and double benchmarks |
 | `eirin_build_advanced_benchmark` | `OFF` | build the advanced benchmarks (perf/accuracy) |
 | `eirin_dev_test` | `OFF` | enable development test includes (SIMD tests) |

@@ -474,11 +474,41 @@ target_link_libraries(my_app PRIVATE EirinMath::math)
 
 `EirinMath::math` 是导出的头文件库目标，包在同一个主版本内兼容。通过 `add_subdirectory` 引入项目时，也可以使用同一个 `EirinMath::math` 别名。
 
+### C++20 module（实验性）
+
+启用 `eirin_build_module` 时，构建还会提供由 `module/eirin.cppm` 提供的
+`EirinMath::module` 目标。模块使用 `export` + `using` 重新导出头文件中的公共接口，
+不导出 `detail` 命名空间；头文件和模块接口可以在同一个程序中使用。
+
+```cmake
+find_package(EirinMath 1.5 CONFIG REQUIRED)
+target_link_libraries(my_app PRIVATE EirinMath::module)
+```
+
+```c++
+import eirin;
+
+int main()
+{
+    using namespace eirin;
+    fixed32 value = 1.5_f32;
+    return value == fixed32(1.5) ? 0 : 1;
+}
+```
+
+只有在 `eirin_build_module` 为 `ON` 时才会构建、导出、安装和测试模块目标。
+模块需要 CMake >= 3.28 以及支持 C++20 module 的工具链：MSVC 19.34+
+（VS 17.4+）、Clang 16+ 或 GCC 16+。如果开启该选项但工具链不支持，CMake
+会发出警告并跳过模块目标，头文件库目标仍然可用。消费方项目需要开启模块扫描：
+使用 `cmake_minimum_required(VERSION 3.28)` 或更高版本（policy CMP0155 为
+`NEW`），或者在消费方目标上设置 `CXX_SCAN_FOR_MODULES ON`。
+
 常用 CMake 选项如下，均为布尔值，使用 `-D<name>=ON` 或 `-D<name>=OFF` 设置：
 
 | 选项 | 默认值 | 说明 |
 | --- | --- | --- |
 | `eirin_build_tests` | `ON` | 构建单元测试 |
+| `eirin_build_module` | `ON` | 在工具链支持时构建并安装实验性 C++20 module 目标 `EirinMath::module` |
 | `eirin_build_benchmarks` | `ON` | 构建定点数和 double 基准测试 |
 | `eirin_build_advanced_benchmark` | `OFF` | 构建高级性能/精度 benchmark |
 | `eirin_dev_test` | `OFF` | 启用开发测试包含项（SIMD 测试） |
